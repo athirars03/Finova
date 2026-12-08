@@ -9,22 +9,22 @@ Personal, Business & Shop Expense Manager. One app for your everyday spending, b
 ## Screenshots
 
 ###  Login
-![Login Screen](Screenshots/login.png)
+![Login Screen](screenshots/login.png)
 
 
 ### Dashboard  
-![Finova Dashboard](Screenshots/dashboard.png)
+![Finova Dashboard](screenshots/dashboard.png)
 
 
 ### Add Transaction 
-![Add Transaction](Screenshots/transaction-adding.png)
+![Add Transaction](screenshots/transaction-adding.png)
 
 ### Dark Mode
-![Finova Dark Mode](Screenshots/darkmode.png)
+![Finova Dark Mode](screenshots/darkmode.png)
 
 ### Light Mode
-![Finova Light Mode](Screenshots/lightmode.png)
-![Finova Light Mode Analytics](Screenshots/lightmode2.png)
+![Finova Light Mode](screenshots/lightmode.png)
+![Finova Light Mode Analytics](screenshots/lightmode2.png)
 
 
 

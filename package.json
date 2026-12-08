@@ -1,0 +1,12 @@
+{
+  "name": "finova",
+  "version": "1.0.0",
+  "description": "Finova - Track Smarter. Spend Better. Personal, Business & Shop Expense Manager",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2"
+  }
+}

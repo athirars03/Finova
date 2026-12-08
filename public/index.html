@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finova – Track Smarter. Spend Better.</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--tx:#0f172a;--mut:#64748b;--bd:#e2e8f0;--pri:#1d4ed8;--inc:#15803d;--exp:#dc2626;--soft:#eef2ff}
+:root[data-theme=dark]{--bg:#0a1120;--card:#111b30;--tx:#e6ebf5;--mut:#94a3b8;--bd:#1e2b47;--pri:#60a5fa;--inc:#4ade80;--exp:#f87171;--soft:#172447}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx);line-height:1.45}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.logo{font-size:1.6rem;font-weight:800;letter-spacing:-.5px}.logo b{color:var(--pri)}.tag{font-size:.8rem;color:var(--mut);margin-top:-2px}
+footer{text-align:center;color:var(--mut);font-size:.85rem;padding:24px 8px 8px}
+.tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:4px}
+.tabs button{border:0;background:none;color:var(--mut);padding:8px 14px;border-radius:9px;font:inherit;font-weight:600;cursor:pointer}
+.tabs button.on{background:var(--pri);color:#fff}
+:root[data-theme=dark] .tabs button.on{color:#0a1120}
+.btn{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
+.btn.p{background:var(--pri);border-color:var(--pri);color:#fff}
+:root[data-theme=dark] .btn.p{color:#0a1120}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.grid{display:grid;gap:12px}.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px}
+.card h3{font-size:.9rem;color:var(--mut);font-weight:600;margin-bottom:6px}
+.big{font-size:1.7rem;font-weight:800}.inc{color:var(--inc)}.exp{color:var(--exp)}
+.bar{height:10px;border-radius:6px;background:var(--soft);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--pri);transition:width .4s}
+.bar i.warn{background:#d97706}.bar i.over{background:var(--exp)}
+.sec{margin-top:16px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+input,select{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;max-width:100%}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:560px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--bd);font-size:.92rem}th{color:var(--mut);font-weight:600}
+td.a{font-weight:700;text-align:right}th.a{text-align:right}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.ic{border:0;background:none;color:var(--mut);cursor:pointer;font:inherit;padding:4px 6px;border-radius:6px}.ic:hover{background:var(--soft);color:var(--tx)}
+.empty{text-align:center;color:var(--mut);padding:28px 8px}
+dialog{border:1px solid var(--bd);border-radius:16px;background:var(--card);color:var(--tx);padding:20px;width:min(420px,92vw)}
+dialog::backdrop{background:rgba(2,6,23,.55)}
+dialog label{display:block;font-size:.85rem;color:var(--mut);margin:10px 0 4px}dialog input,dialog select{width:100%}
+.seg{display:flex;gap:6px}.seg button{flex:1}.seg .on.i{background:var(--inc);border-color:var(--inc);color:#fff}.seg .on.e{background:var(--exp);border-color:var(--exp);color:#fff}
+.chartbox{position:relative;height:250px}
+@media(max-width:560px){.big{font-size:1.4rem}.logo{font-size:1.35rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><div class="logo">Fin<b>ova</b></div><div class="tag">Track Smarter. Spend Better.</div></div>
+    <div class="tabs" id="tabs"></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn" id="theme" aria-label="Toggle dark mode">Dark</button>
+      <button class="btn" id="csv">Export CSV</button>
+      <button class="btn" id="out">Log out</button>
+      <button class="btn p" id="add">Add transaction</button>
+    </div>
+  </header>
+
+  <div class="grid g4" id="cards"></div>
+
+  <div class="card sec">
+    <div class="row"><h3 style="margin:0" id="budTitle"></h3>
+      <div><label for="budIn" style="font-size:.85rem;color:var(--mut)">Monthly budget </label><input id="budIn" type="number" min="0" style="width:120px"></div></div>
+    <div class="bar"><i id="budBar"></i></div><div id="budTxt" style="font-size:.85rem;color:var(--mut);margin-top:6px"></div>
+  </div>
+
+  <div class="grid g2 sec">
+    <div class="card"><h3>Spending by category (this month)</h3><div class="chartbox"><canvas id="c1"></canvas></div></div>
+    <div class="card"><h3>Income vs expense (last 6 months)</h3><div class="chartbox"><canvas id="c2"></canvas></div></div>
+  </div>
+
+  <div class="card sec">
+    <div class="row"><h3 style="margin:0">Transactions</h3>
+      <div class="filters">
+        <input id="q" placeholder="Search notes" aria-label="Search">
+        <select id="ft" aria-label="Type"><option value="">All types</option><option value="income">Income</option><option value="expense">Expense</option></select>
+        <select id="fc" aria-label="Category"></select>
+        <input id="fm" type="month" aria-label="Month">
+      </div></div>
+    <div class="tw"><table><thead><tr><th>Date</th><th>Category</th><th>Note</th><th>Payment</th><th class="a">Amount</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+  </div>
+  <footer>Finova: one app for your everyday spending, business costs, and shop finances.</footer>
+</div>
+
+<dialog id="dlg">
+  <h2 id="dt" style="font-size:1.1rem">Add transaction</h2>
+  <div class="seg" style="margin-top:12px"><button type="button" class="btn i on" data-t="income">Income</button><button type="button" class="btn e" data-t="expense">Expense</button></div>
+  <label for="fa">Amount</label><input id="fa" type="number" min="0" step="0.01">
+  <label for="fd">Date</label><input id="fd" type="date">
+  <label for="fcat">Category</label><select id="fcat"></select>
+  <label for="fp">Payment method</label><select id="fp"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank transfer</option></select>
+  <label for="fn">Note</label><input id="fn" maxlength="80">
+  <div id="err" class="exp" style="font-size:.85rem;margin-top:8px"></div>
+  <div class="row" style="margin:16px 0 0;justify-content:flex-end"><button class="btn" id="cancel" type="button">Cancel</button><button class="btn p" id="save" type="button">Save transaction</button></div>
+</dialog>
+
+<dialog id="auth">
+  <h2 id="at" style="font-size:1.1rem">Log in to Finova</h2>
+  <p style="font-size:.85rem;color:var(--mut);margin-top:4px">Personal, Business &amp; Shop Expense Manager</p>
+  <div id="anw"><label for="an">Name</label><input id="an" autocomplete="name"></div>
+  <label for="ae">Email</label><input id="ae" type="email" autocomplete="email">
+  <label for="ap">Password (6+ characters)</label><input id="ap" type="password" autocomplete="current-password">
+  <div id="aerr" class="exp" style="font-size:.85rem;margin-top:8px"></div>
+  <div class="row" style="margin:16px 0 0"><button class="btn" id="asw" type="button"></button><button class="btn p" id="ago" type="button"></button></div>
+</dialog>
+
+<script>
+const CATS={
+ personal:{income:["Salary","Gift","Interest"],expense:["Food","Rent","Transport","Shopping","Bills","Health","Entertainment"]},
+ business:{income:["Client payment","Sales","Investment"],expense:["Salaries","Software","Marketing","Office","Travel","Tax/GST"]},
+ shop:{income:["Daily sales","Online orders"],expense:["Stock purchase","Rent","Electricity","Wages","Packaging","Transport"]}
+};
+const PAL=["#2563eb","#16a34a","#f59e0b","#db2777","#7c3aed","#0891b2","#ea580c","#64748b"];
+const WS={personal:"Personal",business:"Business",shop:"Shop"};
+const $=id=>document.getElementById(id);
+const iso=d=>d.toISOString().slice(0,10);
+let S=load();
+let editId=null,type="income",charts={};
+
+function load(){let u={};try{u=JSON.parse(localStorage.getItem("finova_ui"))||{}}catch(e){}
+  const e=()=>({budget:0,tx:[]});
+  return {ws:u.ws||"personal",theme:u.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),data:{personal:e(),business:e(),shop:e()}};}
+function save(){try{localStorage.setItem("finova_ui",JSON.stringify({ws:S.ws,theme:S.theme}))}catch(e){}}
+const W=()=>S.data[S.ws];
+const money=n=>"₹"+Number(n).toLocaleString("en-IN",{maximumFractionDigits:0});
+const thisMonth=()=>iso(new Date()).slice(0,7);
+
+function render(){
+  document.documentElement.dataset.theme=S.theme;
+  $("theme").textContent=S.theme==="dark"?"Light":"Dark";
+  $("tabs").innerHTML=Object.keys(WS).map(k=>`<button class="${k===S.ws?"on":""}" data-w="${k}">${WS[k]}</button>`).join("");
+  const tx=W().tx,mo=thisMonth();
+  const cur=tx.filter(t=>t.date.startsWith(mo));
+  const sum=(a,ty)=>a.filter(t=>t.type===ty).reduce((s,t)=>s+t.amount,0);
+  const inc=sum(cur,"income"),exp=sum(cur,"expense"),bal=sum(tx,"income")-sum(tx,"expense");
+  const ratio=inc?Math.round((inc-exp)/inc*100):0;
+  const lbl=S.ws==="personal"?"Savings rate":"Profit margin";
+  $("cards").innerHTML=`
+   <div class="card"><h3>Total balance</h3><div class="big ${bal<0?"exp":""}">${money(bal)}</div></div>
+   <div class="card"><h3>Income this month</h3><div class="big inc">${money(inc)}</div></div>
+   <div class="card"><h3>Expense this month</h3><div class="big exp">${money(exp)}</div></div>
+   <div class="card"><h3>${lbl}</h3><div class="big">${ratio}%</div></div>`;
+  const b=W().budget||0,pct=b?Math.round(exp/b*100):0;
+  $("budTitle").textContent=WS[S.ws]+" budget";
+  $("budIn").value=b||"";
+  $("budBar").style.width=Math.min(pct,100)+"%";
+  $("budBar").className=pct>=100?"over":pct>=80?"warn":"";
+  $("budTxt").textContent=b?`${money(exp)} spent of ${money(b)} (${pct}%)`+(pct>=100?" – budget exceeded":pct>=80?" – nearing your limit":""):"Set a monthly budget to track spending.";
+  fillCats($("fc"),true);
+  rows();charts_();
+}
+function fillCats(sel,all){
+  const keep=sel.value;
+  const list=[...CATS[S.ws].income,...CATS[S.ws].expense];
+  sel.innerHTML=(all?'<option value="">All categories</option>':"")+list.map(c=>`<option>${c}</option>`).join("");
+  if(list.includes(keep))sel.value=keep;
+}
+function filtered(){
+  const q=$("q").value.toLowerCase(),t=$("ft").value,c=$("fc").value,m=$("fm").value;
+  return W().tx.filter(x=>(!t||x.type===t)&&(!c||x.cat===c)&&(!m||x.date.startsWith(m))&&(!q||(x.note+x.cat).toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date));
+}
+function colorOf(c){const all=[...CATS[S.ws].income,...CATS[S.ws].expense];return PAL[all.indexOf(c)%PAL.length]}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function rows(){
+  const l=filtered();
+  $("rows").innerHTML=l.length?l.map(x=>`<tr><td>${x.date}</td><td><span class="dot" style="background:${colorOf(x.cat)}"></span>${esc(x.cat)}</td><td>${esc(x.note||"-")}</td><td>${esc(x.pay)}</td><td class="a ${x.type==="income"?"inc":"exp"}">${x.type==="income"?"+":"-"}${money(x.amount)}</td><td style="white-space:nowrap"><button class="ic" data-e="${x.id}">Edit</button><button class="ic" data-d="${x.id}">Delete</button></td></tr>`).join(""):`<tr><td colspan="6" class="empty">No transactions match. Add one to get started.</td></tr>`;
+}
+function charts_(){
+  Chart.defaults.color=getComputedStyle(document.documentElement).getPropertyValue("--mut");
+  Chart.defaults.borderColor=getComputedStyle(document.documentElement).getPropertyValue("--bd");
+  const mo=thisMonth(),by={};
+  W().tx.filter(t=>t.type==="expense"&&t.date.startsWith(mo)).forEach(t=>by[t.cat]=(by[t.cat]||0)+t.amount);
+  const keys=Object.keys(by);
+  charts.a&&charts.a.destroy();
+  charts.a=new Chart($("c1"),{type:"doughnut",data:{labels:keys.length?keys:["No expenses yet"],datasets:[{data:keys.length?keys.map(k=>by[k]):[1],backgroundColor:keys.length?keys.map(colorOf):["#cbd5e1"],borderWidth:0}]},options:{maintainAspectRatio:false,cutout:"62%",plugins:{legend:{position:"right"}}}});
+  const labs=[],I=[],E=[],t=new Date();
+  for(let i=5;i>=0;i--){const d=new Date(t.getFullYear(),t.getMonth()-i,1),k=iso(d).slice(0,7);
+    labs.push(d.toLocaleString("en",{month:"short"}));
+    const m=W().tx.filter(x=>x.date.startsWith(k));
+    I.push(m.filter(x=>x.type==="income").reduce((s,x)=>s+x.amount,0));
+    E.push(m.filter(x=>x.type==="expense").reduce((s,x)=>s+x.amount,0));}
+  charts.b&&charts.b.destroy();
+  charts.b=new Chart($("c2"),{type:"bar",data:{labels:labs,datasets:[{label:"Income",data:I,backgroundColor:"#16a34a",borderRadius:4},{label:"Expense",data:E,backgroundColor:"#dc2626",borderRadius:4}]},options:{maintainAspectRatio:false,plugins:{legend:{position:"bottom"}}}});
+}
+function setType(t){
+  type=t;document.querySelectorAll(".seg button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  $("fcat").innerHTML=CATS[S.ws][t].map(c=>`<option>${c}</option>`).join("");
+}
+function openDlg(x){
+  editId=x?x.id:null;$("err").textContent="";
+  $("dt").textContent=x?"Edit transaction":"Add transaction";
+  setType(x?x.type:"expense");
+  $("fa").value=x?x.amount:"";$("fd").value=x?x.date:iso(new Date());
+  if(x){$("fcat").value=x.cat;$("fp").value=x.pay}
+  $("fn").value=x?x.note:"";$("dlg").showModal();
+}
+$("add").onclick=()=>openDlg();
+$("cancel").onclick=()=>$("dlg").close();
+document.querySelector(".seg").onclick=e=>{if(e.target.dataset.t)setType(e.target.dataset.t)};
+$("save").onclick=async()=>{
+  const a=parseFloat($("fa").value),d=$("fd").value;
+  if(!(a>0)){$("err").textContent="Enter an amount greater than 0.";return}
+  if(!d){$("err").textContent="Pick a date.";return}
+  const o={ws:S.ws,type,amount:a,date:d,cat:$("fcat").value,pay:$("fp").value,note:$("fn").value.trim()};
+  try{
+    if(editId){const t=await api("/tx/"+editId,"PUT",o);Object.assign(W().tx.find(x=>x.id===editId),t)}
+    else{W().tx.push(await api("/tx","POST",o))}
+    $("dlg").close();render();
+  }catch(e){$("err").textContent=e.message}
+};
+$("rows").onclick=async e=>{
+  const ed=e.target.dataset.e,de=e.target.dataset.d;
+  if(ed)openDlg(W().tx.find(t=>String(t.id)===ed));
+  if(de&&confirm("Delete this transaction?")){
+    try{await api("/tx/"+de,"DELETE");W().tx=W().tx.filter(t=>String(t.id)!==de);render()}catch(err){alert(err.message)}
+  }
+};
+$("tabs").onclick=e=>{if(e.target.dataset.w){S.ws=e.target.dataset.w;$("fc").value="";save();render()}};
+$("theme").onclick=()=>{S.theme=S.theme==="dark"?"light":"dark";save();render()};
+$("budIn").onchange=async e=>{const v=Math.max(0,parseFloat(e.target.value)||0);try{await api("/budget","PUT",{ws:S.ws,amount:v});W().budget=v;render()}catch(err){alert(err.message)}};
+["q","ft","fc","fm"].forEach(i=>$(i).oninput=rows);
+$("csv").onclick=()=>{
+  const r=[["Date","Type","Category","Note","Payment","Amount"],...filtered().map(t=>[t.date,t.type,t.cat,t.note,t.pay,t.amount])];
+  const csv=r.map(x=>x.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=`finova-${S.ws}.csv`;a.click();
+};
+// ---------- Server connection and login ----------
+let TOKEN=localStorage.getItem("finova_token"),mode="login";
+async function api(path,method="GET",body){
+  const r=await fetch("/api"+path,{method,headers:{"Content-Type":"application/json",...(TOKEN?{Authorization:"Bearer "+TOKEN}:{})},body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){if(r.status===401&&TOKEN)logout();throw new Error(d.error||"Request failed")}
+  return d;
+}
+function setMode(m){mode=m;$("anw").hidden=m==="login";$("at").textContent=m==="login"?"Log in to Finova":"Create your account";$("ago").textContent=m==="login"?"Log in":"Create account";$("asw").textContent=m==="login"?"New here? Create account":"Have an account? Log in";$("aerr").textContent=""}
+function showAuth(){setMode("login");if(!$("auth").open)$("auth").showModal()}
+$("auth").addEventListener("cancel",e=>e.preventDefault());
+$("asw").onclick=()=>setMode(mode==="login"?"register":"login");
+$("ago").onclick=async()=>{
+  try{const d=await api("/"+mode,"POST",{name:$("an").value,email:$("ae").value,password:$("ap").value});
+    TOKEN=d.token;localStorage.setItem("finova_token",TOKEN);$("auth").close();$("ap").value="";await boot()}
+  catch(e){$("aerr").textContent=e.message}
+};
+function logout(){TOKEN=null;localStorage.removeItem("finova_token");for(const k in WS)S.data[k]={budget:0,tx:[]};$("out").textContent="Log out";render();showAuth()}
+$("out").onclick=logout;
+async function boot(){
+  if(!TOKEN){showAuth();return}
+  try{const d=await api("/data");for(const k in WS)S.data[k]={budget:d.budgets[k]||0,tx:d.tx.filter(t=>t.ws===k)};$("out").textContent="Log out ("+d.name+")";render()}catch(e){}
+}
+render();boot();
+</script>
+</body>
+</html>
